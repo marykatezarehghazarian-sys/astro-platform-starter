@@ -5,15 +5,12 @@ Combines keyword research, competitor analysis, and audience intent.
 import json
 import random
 from datetime import datetime
-import anthropic
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from config import ANTHROPIC_API_KEY, FINANCE_KEYWORDS
-
-
-client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+from config import FINANCE_KEYWORDS
+import ai_client
 
 TOPIC_PROMPT = """You are an expert YouTube strategist specializing in personal finance content.
 Generate {count} high-potential YouTube video topic ideas for a faceless finance channel targeting 18-35 year olds.
@@ -49,13 +46,7 @@ def generate_topics(count: int = 10, keywords: list[str] | None = None) -> list[
         date=datetime.now().strftime("%B %Y"),
     )
 
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=4096,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    raw = message.content[0].text.strip()
+    raw = ai_client.generate(prompt, max_tokens=4096).strip()
     # Strip markdown code fences if present
     if raw.startswith("```"):
         raw = raw.split("```")[1]

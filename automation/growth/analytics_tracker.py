@@ -96,10 +96,8 @@ def flag_underperformers(min_views_threshold: int = 500, days_old: int = 7) -> l
 
 def suggest_ab_tests(video: dict) -> list[dict]:
     """Use Claude to suggest title/thumbnail A/B test variants."""
-    from config import ANTHROPIC_API_KEY
-    import anthropic
+    import ai_client
 
-    client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
     prompt = f"""You are a YouTube growth expert. This video is underperforming.
 
 Title: {video.get('title', '')}
@@ -109,12 +107,7 @@ CTR: {video.get('ctr', 0):.1%}
 Suggest 2 alternative titles and 2 thumbnail concepts that might improve CTR.
 Return JSON: {{"title_variants": ["...", "..."], "thumbnail_variants": [{{"text": "...", "color": "..."}}, {{"text": "...", "color": "..."}}]}}"""
 
-    msg = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=800,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    raw = msg.content[0].text.strip()
+    raw = ai_client.generate(prompt, max_tokens=800).strip()
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):

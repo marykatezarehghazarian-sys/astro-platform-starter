@@ -8,10 +8,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from config import ANTHROPIC_API_KEY, THUMBNAILS_DIR
-import anthropic
-
-client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+from config import THUMBNAILS_DIR
+import ai_client
 
 THUMBNAIL_PROMPT = """You are a YouTube thumbnail designer for a finance channel.
 Design 3 thumbnail concepts for this video.
@@ -57,13 +55,7 @@ def generate_thumbnail_concepts(topic: dict) -> list[dict]:
         thumbnail_text=topic.get("thumbnail_text", ""),
     )
 
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=2000,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    raw = message.content[0].text.strip()
+    raw = ai_client.generate(prompt, max_tokens=2000).strip()
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):

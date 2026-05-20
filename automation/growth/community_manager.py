@@ -6,11 +6,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from config import ANTHROPIC_API_KEY, CHANNEL_NAME
-import anthropic
+from config import CHANNEL_NAME
+import ai_client
 import database as db
-
-client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
 
 COMMUNITY_PROMPT = """You are a YouTube community manager for a faceless finance channel called "{channel}".
 Generate 5 community post ideas for this week.
@@ -42,13 +40,7 @@ def generate_community_posts(recent_topics: list[str] | None = None) -> list[dic
         topics=", ".join(recent_topics[:5]),
     )
 
-    msg = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=1500,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    raw = msg.content[0].text.strip()
+    raw = ai_client.generate(prompt, max_tokens=1500).strip()
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):
@@ -96,12 +88,7 @@ Title: {video.get('title', '')}
 Keep it under 300 chars, conversational, end with a question to drive comments.
 No hashtags. Make it feel human and genuine."""
 
-    msg = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=300,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    return msg.content[0].text.strip()
+    return ai_client.generate(prompt, max_tokens=300).strip()
 
 
 if __name__ == "__main__":

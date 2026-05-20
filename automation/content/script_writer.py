@@ -7,10 +7,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from config import ANTHROPIC_API_KEY, AFFILIATES, AFFILIATE_TRIGGERS
-import anthropic
-
-client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+from config import AFFILIATES, AFFILIATE_TRIGGERS
+import ai_client
 
 SCRIPT_PROMPT = """You are a professional YouTube scriptwriter for a faceless finance channel.
 Write a complete, word-for-word video script for the following topic.
@@ -94,13 +92,7 @@ def write_script(topic: dict) -> dict:
         affiliate=affiliate,
     )
 
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=6000,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    raw = message.content[0].text.strip()
+    raw = ai_client.generate(prompt, max_tokens=6000).strip()
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):

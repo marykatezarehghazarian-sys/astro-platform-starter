@@ -6,10 +6,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from config import ANTHROPIC_API_KEY, AFFILIATES, CHANNEL_NAME
-import anthropic
-
-client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+from config import AFFILIATES, CHANNEL_NAME
+import ai_client
 
 SEO_PROMPT = """You are a YouTube SEO expert specializing in finance content.
 Generate complete SEO metadata for this video.
@@ -94,13 +92,7 @@ def generate_seo(title: str, script_data: dict) -> dict:
         channel_name=CHANNEL_NAME,
     )
 
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=3000,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    raw = message.content[0].text.strip()
+    raw = ai_client.generate(prompt, max_tokens=3000).strip()
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):
