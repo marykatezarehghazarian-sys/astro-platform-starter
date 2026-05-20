@@ -1,0 +1,177 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="Analytics — YouTube Finance Channel">
+  <div class="py-10 space-y-8">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-white">Analytics</h1>
+        <p class="text-gray-400 mt-1">Views, watch time, CTR, and revenue performance</p>
+      </div>
+      <a href="/dashboard" class="btn">← Dashboard</a>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4" id="kpi-row">
+      <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">Total Views</p>
+        <p class="mt-2 text-2xl font-bold text-white" id="kpi-views">—</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">Avg CTR</p>
+        <p class="mt-2 text-2xl font-bold text-blue-400" id="kpi-ctr">—</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">Avg Watch Time</p>
+        <p class="mt-2 text-2xl font-bold text-yellow-400" id="kpi-watchtime">—</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">Est. RPM</p>
+        <p class="mt-2 text-2xl font-bold text-green-400">$8.50</p>
+      </div>
+    </div>
+
+    <!-- Revenue at scale table -->
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-white mb-4">Revenue Projections at Scale</h2>
+      <p class="text-sm text-gray-400 mb-4">Based on Finance niche RPM ($8.50) + affiliate conversion estimates</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-gray-400 border-b border-gray-700">
+              <th class="pb-3 pr-6">Avg Views/Video</th>
+              <th class="pb-3 pr-6">Monthly Views</th>
+              <th class="pb-3 pr-6">AdSense Est.</th>
+              <th class="pb-3 pr-6">Affiliate Est.</th>
+              <th class="pb-3 pr-6">Total/Month</th>
+              <th class="pb-3">vs $5K Target</th>
+            </tr>
+          </thead>
+          <tbody class="text-gray-300">
+            <tr class="border-b border-gray-800">
+              <td class="py-3 pr-6">1,000</td><td class="pr-6">20,000</td>
+              <td class="pr-6">$170</td><td class="pr-6">$120</td>
+              <td class="pr-6 font-bold">$290</td>
+              <td class="text-red-400">6% ❌</td>
+            </tr>
+            <tr class="border-b border-gray-800">
+              <td class="py-3 pr-6">5,000</td><td class="pr-6">100,000</td>
+              <td class="pr-6">$850</td><td class="pr-6">$600</td>
+              <td class="pr-6 font-bold">$1,450</td>
+              <td class="text-yellow-400">29% 🔄</td>
+            </tr>
+            <tr class="border-b border-gray-800">
+              <td class="py-3 pr-6">15,000</td><td class="pr-6">300,000</td>
+              <td class="pr-6">$2,550</td><td class="pr-6">$1,800</td>
+              <td class="pr-6 font-bold">$4,350</td>
+              <td class="text-yellow-400">87% 🔄</td>
+            </tr>
+            <tr class="border-b border-gray-800 bg-green-950/20">
+              <td class="py-3 pr-6 font-bold text-green-400">20,000</td>
+              <td class="pr-6 text-green-400">400,000</td>
+              <td class="pr-6 text-green-400">$3,400</td>
+              <td class="pr-6 text-green-400">$2,400</td>
+              <td class="pr-6 font-bold text-green-400">$5,800</td>
+              <td class="text-green-400">116% ✅</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-6">50,000</td><td class="pr-6">1,000,000</td>
+              <td class="pr-6">$8,500</td><td class="pr-6">$6,000</td>
+              <td class="pr-6 font-bold">$14,500</td>
+              <td class="text-green-400">290% ✅</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-gray-500 mt-3">* 20 videos/month (5/week). AdSense at $8.50 RPM. Affiliates at avg 2% CVR × $18 commission.</p>
+    </div>
+
+    <!-- Underperformers -->
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-white mb-1">Underperforming Videos</h2>
+      <p class="text-sm text-gray-400 mb-4">Published 7+ days ago with under 500 views</p>
+      <div id="underperformers">
+        <p class="text-gray-500 text-sm">Loading...</p>
+      </div>
+    </div>
+
+    <!-- A/B Test Suggestions -->
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-white mb-4">Growth Levers</h2>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-medium text-white mb-2">🎯 CTR Optimization</h3>
+          <ul class="text-sm text-gray-400 space-y-1">
+            <li>• Test power words: "secret", "never", "instantly"</li>
+            <li>• Use specific numbers: "7 ways" beats "ways"</li>
+            <li>• High contrast thumbnails (yellow on dark)</li>
+            <li>• Faces still outperform — try stock close-ups</li>
+          </ul>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-medium text-white mb-2">⏱️ Watch Time</h3>
+          <ul class="text-sm text-gray-400 space-y-1">
+            <li>• Pattern interrupt every 60 seconds</li>
+            <li>• Tease content at 0:45 ("more on this at 4 minutes")</li>
+            <li>• Add B-roll cuts every 30-45 secs</li>
+            <li>• Keep intro under 30 seconds</li>
+          </ul>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-medium text-white mb-2">💰 Revenue</h3>
+          <ul class="text-sm text-gray-400 space-y-1">
+            <li>• Pin affiliate link in first comment</li>
+            <li>• Mention affiliate 2× in video naturally</li>
+            <li>• Add chapters — boosts re-watches</li>
+            <li>• Post at 9 AM EST (peak finance audience)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  async function loadAnalytics() {
+    try {
+      const res = await fetch('/api/dashboard/stats');
+      if (!res.ok) return;
+      const data = await res.json();
+
+      const summary = data.summary ?? {};
+      document.getElementById('kpi-views')!.textContent = (summary.total_views ?? 0).toLocaleString();
+      document.getElementById('kpi-ctr')!.textContent = (summary.avg_ctr_pct ?? 0).toFixed(2) + '%';
+      document.getElementById('kpi-watchtime')!.textContent = (summary.avg_watch_time_mins ?? 0).toFixed(1) + ' min';
+
+      const under = data.underperformers ?? [];
+      const underEl = document.getElementById('underperformers')!;
+      if (under.length === 0) {
+        underEl.innerHTML = '<p class="text-green-400 text-sm">✅ No underperforming videos detected.</p>';
+      } else {
+        underEl.innerHTML = `
+          <table class="w-full text-sm">
+            <thead><tr class="text-left text-gray-400 border-b border-gray-700">
+              <th class="pb-2 pr-4">Title</th>
+              <th class="pb-2 pr-4">Views</th>
+              <th class="pb-2 pr-4">CTR</th>
+              <th class="pb-2">Action</th>
+            </tr></thead>
+            <tbody class="text-gray-300">
+              ${under.map((v: any) => `
+                <tr class="border-b border-gray-800">
+                  <td class="py-2 pr-4 truncate max-w-xs">${(v.title || '').substring(0, 50)}</td>
+                  <td class="py-2 pr-4 text-red-400">${v.views ?? 0}</td>
+                  <td class="py-2 pr-4">${((v.ctr ?? 0) * 100).toFixed(1)}%</td>
+                  <td class="py-2"><button class="text-xs bg-blue-800 text-blue-200 px-2 py-1 rounded hover:bg-blue-700">A/B Test</button></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  loadAnalytics();
+</script>

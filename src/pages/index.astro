@@ -1,19 +1,110 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Markdown from '../components/Markdown.astro';
-
-const explainer = `
-An Astro website can go way beyond static pages - on the right platform.
-
-Netlify supports not only [Streaming SSR](https://docs.astro.build/en/guides/server-side-rendering/#html-streaming) and fast [Edge Middleware](https://docs.astro.build/en/guides/middleware/), but also [on-demand revalidation](https://www.netlify.com/blog/cache-tags-and-purge-api-on-netlify/) and [stale-while-revalidate](https://www.netlify.com/blog/swr-and-fine-grained-cache-control/). 
-Any page or data can be rebuilt only when needed, without site visitors ever getting a performance hit.
-`;
 ---
 
-<Layout title="Welcome to Astro.">
-    <h1 class="mb-10">Netlify Platform Starter for Astro</h1>
-    <Markdown content={explainer} class="mb-10 text-lg" />
-    <p>
-        <a href="https://docs.netlify.com/frameworks/astro/" class="btn btn-lg sm:min-w-64">Read the Docs</a>
-    </p>
+<Layout title="YouTube Finance Channel Automation">
+    <div class="py-12 space-y-10">
+        <div>
+            <h1 class="mb-4">YouTube Finance Automation</h1>
+            <p class="text-xl text-gray-300 max-w-2xl">
+                Fully automated, faceless finance YouTube channel — from topic ideation to publishing.
+                Built to generate <strong class="text-green-400">$5,000/month</strong> through AdSense,
+                affiliate marketing, and sponsorships.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <a href="/dashboard" class="group block bg-gray-900 border border-gray-700 hover:border-green-500 rounded-xl p-6 no-underline transition-colors">
+                <div class="text-3xl mb-3">📊</div>
+                <h2 class="text-lg font-bold text-white mb-2">Revenue Dashboard</h2>
+                <p class="text-sm text-gray-400">Track AdSense + affiliate earnings, monthly projections, and progress toward $5K target.</p>
+            </a>
+            <a href="/dashboard/calendar" class="group block bg-gray-900 border border-gray-700 hover:border-blue-500 rounded-xl p-6 no-underline transition-colors">
+                <div class="text-3xl mb-3">📅</div>
+                <h2 class="text-lg font-bold text-white mb-2">Content Calendar</h2>
+                <p class="text-sm text-gray-400">Auto-generate 5 videos/week. Manage the production pipeline from script to publish.</p>
+            </a>
+            <a href="/dashboard/analytics" class="group block bg-gray-900 border border-gray-700 hover:border-purple-500 rounded-xl p-6 no-underline transition-colors">
+                <div class="text-3xl mb-3">📈</div>
+                <h2 class="text-lg font-bold text-white mb-2">Analytics & Growth</h2>
+                <p class="text-sm text-gray-400">Views, CTR, watch time, underperformers, and A/B test suggestions.</p>
+            </a>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-700 rounded-xl p-6">
+            <h2 class="text-xl font-bold text-white mb-4">System Architecture</h2>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+                <div>
+                    <h3 class="font-semibold text-blue-400 mb-2">1. Content Pipeline</h3>
+                    <ul class="text-gray-400 space-y-1">
+                        <li>• Claude AI topic generation</li>
+                        <li>• Full script writing (hook → CTA)</li>
+                        <li>• SEO titles, descriptions, tags</li>
+                        <li>• Thumbnail concept design</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-yellow-400 mb-2">2. Video Production</h3>
+                    <ul class="text-gray-400 space-y-1">
+                        <li>• ElevenLabs TTS voiceover</li>
+                        <li>• Pexels stock footage</li>
+                        <li>• Auto video assembly (ffmpeg)</li>
+                        <li>• Whisper subtitle generation</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-green-400 mb-2">3. Publishing</h3>
+                    <ul class="text-gray-400 space-y-1">
+                        <li>• YouTube Data API v3</li>
+                        <li>• Auto-scheduled uploads</li>
+                        <li>• Thumbnail + metadata</li>
+                        <li>• Pinned comments</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-purple-400 mb-2">4. Monetization</h3>
+                    <ul class="text-gray-400 space-y-1">
+                        <li>• AdSense revenue tracking</li>
+                        <li>• Robinhood, NordVPN, Skillshare</li>
+                        <li>• Weekly performance reports</li>
+                        <li>• Underperformer alerts</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-700 rounded-xl p-6">
+            <h2 class="text-xl font-bold text-white mb-4">Quick Start</h2>
+            <div class="space-y-3 font-mono text-sm">
+                <div class="bg-gray-800 rounded p-3">
+                    <span class="text-green-400">$</span>
+                    <span class="text-gray-300"> cp automation/.env.example automation/.env</span>
+                    <span class="text-gray-500 ml-3"># Add your API keys</span>
+                </div>
+                <div class="bg-gray-800 rounded p-3">
+                    <span class="text-green-400">$</span>
+                    <span class="text-gray-300"> pip install -r automation/requirements.txt</span>
+                </div>
+                <div class="bg-gray-800 rounded p-3">
+                    <span class="text-green-400">$</span>
+                    <span class="text-gray-300"> python automation/run.py generate --count 5 --save</span>
+                    <span class="text-gray-500 ml-3"># Generate topics</span>
+                </div>
+                <div class="bg-gray-800 rounded p-3">
+                    <span class="text-green-400">$</span>
+                    <span class="text-gray-300"> python automation/run.py full "7 Passive Income Streams for 2025"</span>
+                </div>
+                <div class="bg-gray-800 rounded p-3">
+                    <span class="text-green-400">$</span>
+                    <span class="text-gray-300"> python automation/run.py scheduler</span>
+                    <span class="text-gray-500 ml-3"># Start fully automated mode</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex gap-4">
+            <a href="/dashboard" class="btn btn-lg">Open Dashboard</a>
+            <a href="/dashboard/calendar" class="btn btn-lg" style="background: #1e40af">Start Building</a>
+        </div>
+    </div>
 </Layout>

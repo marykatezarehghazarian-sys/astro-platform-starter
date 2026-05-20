@@ -1,0 +1,202 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="Content Calendar — YouTube Finance Channel">
+  <div class="py-10 space-y-8">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-white">Content Calendar</h1>
+        <p class="text-gray-400 mt-1">Upcoming videos and production pipeline</p>
+      </div>
+      <div class="flex gap-3">
+        <button id="gen-week-btn" class="btn">✨ Generate This Week</button>
+        <a href="/dashboard" class="btn">← Dashboard</a>
+      </div>
+    </div>
+
+    <!-- Week generation panel -->
+    <div id="gen-panel" class="hidden bg-gray-900 border border-blue-700 rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-white mb-3">Generating Week of Topics...</h2>
+      <div id="gen-output" class="font-mono text-sm text-gray-300 space-y-2"></div>
+    </div>
+
+    <!-- Pipeline stages visual -->
+    <div class="grid grid-cols-3 gap-4 sm:grid-cols-6" id="stage-counts">
+      <div class="bg-gray-800 rounded-lg p-3 text-center">
+        <p class="text-xs text-gray-400">Pending</p>
+        <p class="text-xl font-bold text-gray-300" id="cnt-pending">—</p>
+      </div>
+      <div class="bg-blue-950 rounded-lg p-3 text-center">
+        <p class="text-xs text-blue-400">Scripted</p>
+        <p class="text-xl font-bold text-blue-300" id="cnt-scripted">—</p>
+      </div>
+      <div class="bg-yellow-950 rounded-lg p-3 text-center">
+        <p class="text-xs text-yellow-400">Produced</p>
+        <p class="text-xl font-bold text-yellow-300" id="cnt-produced">—</p>
+      </div>
+      <div class="bg-purple-950 rounded-lg p-3 text-center">
+        <p class="text-xs text-purple-400">Scheduled</p>
+        <p class="text-xl font-bold text-purple-300" id="cnt-scheduled">—</p>
+      </div>
+      <div class="bg-green-950 rounded-lg p-3 text-center">
+        <p class="text-xs text-green-400">Published</p>
+        <p class="text-xl font-bold text-green-300" id="cnt-published">—</p>
+      </div>
+      <div class="bg-red-950 rounded-lg p-3 text-center">
+        <p class="text-xs text-red-400">Failed</p>
+        <p class="text-xl font-bold text-red-300" id="cnt-failed">—</p>
+      </div>
+    </div>
+
+    <!-- Calendar grid -->
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-white mb-4">All Videos</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-gray-400 border-b border-gray-700">
+              <th class="pb-3 pr-3">#</th>
+              <th class="pb-3 pr-4">Title</th>
+              <th class="pb-3 pr-4">Status</th>
+              <th class="pb-3 pr-4">Scheduled</th>
+              <th class="pb-3 pr-4">Published</th>
+              <th class="pb-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="calendar-table" class="text-gray-300">
+            <tr><td colspan="6" class="pt-4 text-gray-500">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Add custom video -->
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-white mb-4">Add Custom Video</h2>
+      <div class="flex gap-3">
+        <input
+          id="custom-title"
+          type="text"
+          placeholder="Enter video title..."
+          class="flex-1 bg-gray-800 border border-gray-600 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
+        />
+        <button id="add-video-btn" class="btn">Add to Queue</button>
+      </div>
+      <p class="text-xs text-gray-500 mt-2">Video will be added as 'pending' and processed on the next scheduler run.</p>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const statusColors: Record<string, string> = {
+    pending: 'bg-gray-700 text-gray-300', scripted: 'bg-blue-900 text-blue-300',
+    produced: 'bg-yellow-900 text-yellow-300', scheduled: 'bg-purple-900 text-purple-300',
+    published: 'bg-green-900 text-green-300', failed: 'bg-red-900 text-red-300',
+  };
+
+  async function loadCalendar() {
+    const res = await fetch('/api/dashboard/stats');
+    if (!res.ok) return;
+    const data = await res.json();
+
+    const q = data.queue ?? {};
+    for (const [s, n] of Object.entries(q)) {
+      const el = document.getElementById(`cnt-${s}`);
+      if (el) el.textContent = String(n);
+    }
+
+    const videos = data.videos ?? [];
+    const tbody = document.getElementById('calendar-table')!;
+    if (videos.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="pt-4 text-gray-500">No videos yet. Click "Generate This Week" to start.</td></tr>';
+    } else {
+      tbody.innerHTML = videos.map((v: any) => `
+        <tr class="border-b border-gray-800 hover:bg-gray-800/40">
+          <td class="py-3 pr-3 text-gray-500">${v.id}</td>
+          <td class="py-3 pr-4 max-w-xs">${(v.title || v.topic || '').substring(0, 55)}</td>
+          <td class="py-3 pr-4"><span class="px-2 py-0.5 rounded text-xs ${statusColors[v.status] ?? 'bg-gray-700 text-gray-300'}">${v.status}</span></td>
+          <td class="py-3 pr-4 text-gray-500">${(v.scheduled_at || '—').substring(0, 16)}</td>
+          <td class="py-3 pr-4 text-gray-500">${(v.published_at || '—').substring(0, 16)}</td>
+          <td class="py-3">
+            ${v.status === 'pending' ? `<button onclick="produceVideo(${v.id})" class="text-xs bg-blue-800 text-blue-200 px-2 py-1 rounded hover:bg-blue-700 mr-1">Produce</button>` : ''}
+            ${v.status === 'produced' ? `<button onclick="uploadVideo(${v.id})" class="text-xs bg-green-800 text-green-200 px-2 py-1 rounded hover:bg-green-700 mr-1">Upload</button>` : ''}
+            ${v.youtube_url ? `<a href="${v.youtube_url}" target="_blank" class="text-xs bg-red-900 text-red-200 px-2 py-1 rounded hover:bg-red-800 no-underline">▶ YT</a>` : ''}
+          </td>
+        </tr>`).join('');
+    }
+  }
+
+  async function generateWeek() {
+    const panel = document.getElementById('gen-panel')!;
+    const output = document.getElementById('gen-output')!;
+    panel.classList.remove('hidden');
+    output.innerHTML = '<p class="text-blue-400">Generating topics with Claude AI...</p>';
+
+    try {
+      const res = await fetch('/api/dashboard/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'calendar' }),
+      });
+      const data = await res.json();
+      output.innerHTML = `<p class="text-green-400">✅ ${data.message ?? 'Week generated!'}</p>`;
+      if (data.topics) {
+        data.topics.forEach((t: any) => {
+          output.innerHTML += `<p class="text-gray-300">• ${t.title ?? t}</p>`;
+        });
+      }
+      loadCalendar();
+    } catch (e) {
+      output.innerHTML = `<p class="text-red-400">Error: ${e}</p>`;
+    }
+  }
+
+  async function produceVideo(id: number) {
+    if (!confirm(`Run production for video #${id}?`)) return;
+    const res = await fetch('/api/dashboard/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'produce', video_id: id }),
+    });
+    const data = await res.json();
+    alert(data.message ?? JSON.stringify(data));
+    loadCalendar();
+  }
+
+  async function uploadVideo(id: number) {
+    if (!confirm(`Upload video #${id} to YouTube (as private)?`)) return;
+    const res = await fetch('/api/dashboard/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'upload', video_id: id }),
+    });
+    const data = await res.json();
+    alert(data.message ?? JSON.stringify(data));
+    loadCalendar();
+  }
+
+  async function addCustomVideo() {
+    const input = document.getElementById('custom-title') as HTMLInputElement;
+    const title = input.value.trim();
+    if (!title) return;
+
+    const res = await fetch('/api/dashboard/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'add_video', title }),
+    });
+    const data = await res.json();
+    input.value = '';
+    alert(data.message ?? 'Added!');
+    loadCalendar();
+  }
+
+  (window as any).produceVideo = produceVideo;
+  (window as any).uploadVideo = uploadVideo;
+
+  document.getElementById('gen-week-btn')!.addEventListener('click', generateWeek);
+  document.getElementById('add-video-btn')!.addEventListener('click', addCustomVideo);
+
+  loadCalendar();
+</script>

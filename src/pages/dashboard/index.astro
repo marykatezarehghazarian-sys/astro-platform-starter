@@ -1,0 +1,204 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="YouTube Finance Automation — Dashboard">
+  <div class="py-10 space-y-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-white">Finance Channel Dashboard</h1>
+        <p class="mt-1 text-gray-400">Full automation pipeline · AdSense + Affiliates · Faceless</p>
+      </div>
+      <div class="flex gap-3">
+        <a href="/dashboard/calendar" class="btn">📅 Calendar</a>
+        <a href="/dashboard/analytics" class="btn">📊 Analytics</a>
+      </div>
+    </div>
+
+    <!-- Revenue Cards -->
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4" id="revenue-cards">
+      <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">This Month</p>
+        <p class="mt-2 text-2xl font-bold text-green-400" id="rev-actual">$—</p>
+        <p class="text-xs text-gray-500 mt-1">Actual revenue</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">Projected</p>
+        <p class="mt-2 text-2xl font-bold text-yellow-400" id="rev-projected">$—</p>
+        <p class="text-xs text-gray-500 mt-1">Full-month estimate</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">Target</p>
+        <p class="mt-2 text-2xl font-bold text-blue-400">$5,000</p>
+        <p class="text-xs text-gray-500 mt-1" id="rev-progress">Monthly goal</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">Total Videos</p>
+        <p class="mt-2 text-2xl font-bold text-purple-400" id="total-videos">—</p>
+        <p class="text-xs text-gray-500 mt-1">Published</p>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+      <div class="flex justify-between text-sm mb-2">
+        <span class="text-gray-300 font-medium">Monthly Revenue Progress</span>
+        <span class="text-gray-400" id="progress-label">0% of $5,000</span>
+      </div>
+      <div class="w-full bg-gray-800 rounded-full h-3">
+        <div id="progress-bar" class="h-3 rounded-full bg-gradient-to-r from-green-500 to-emerald-400 transition-all duration-700" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Pipeline Queue -->
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+        <h2 class="text-lg font-semibold text-white mb-4">Pipeline Queue</h2>
+        <div class="space-y-2" id="pipeline-queue">
+          <p class="text-gray-500 text-sm">Loading...</p>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+        <h2 class="text-lg font-semibold text-white mb-4">Revenue Breakdown</h2>
+        <div class="space-y-3" id="rev-breakdown">
+          <p class="text-gray-500 text-sm">Loading...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Videos -->
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-white mb-4">Recent Videos</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-gray-400 border-b border-gray-700">
+              <th class="pb-3 pr-4">Title</th>
+              <th class="pb-3 pr-4">Status</th>
+              <th class="pb-3 pr-4">Views</th>
+              <th class="pb-3 pr-4">Revenue</th>
+              <th class="pb-3">Scheduled</th>
+            </tr>
+          </thead>
+          <tbody id="videos-table" class="text-gray-300">
+            <tr><td colspan="5" class="pt-4 text-gray-500">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-white mb-4">Quick Actions</h2>
+      <div class="flex flex-wrap gap-3">
+        <button onclick="runAction('generate')" class="btn">✨ Generate Topics</button>
+        <button onclick="runAction('calendar')" class="btn">📅 Build This Week</button>
+        <button onclick="runAction('community')" class="btn">💬 Community Posts</button>
+        <button onclick="runAction('analytics')" class="btn">📊 Refresh Analytics</button>
+      </div>
+      <div id="action-output" class="mt-4 p-3 bg-gray-800 rounded-lg text-sm text-gray-300 hidden font-mono"></div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  async function loadDashboard() {
+    try {
+      const res = await fetch('/api/dashboard/stats');
+      if (!res.ok) return;
+      const data = await res.json();
+
+      // Revenue cards
+      document.getElementById('rev-actual')!.textContent = '$' + (data.actual?.total_usd ?? 0).toFixed(2);
+      document.getElementById('rev-projected')!.textContent = '$' + (data.projected?.total_usd ?? 0).toFixed(2);
+      document.getElementById('total-videos')!.textContent = String(data.actual?.videos_published ?? 0);
+
+      const pct = Math.min(data.actual?.progress_pct ?? 0, 100);
+      document.getElementById('progress-bar')!.style.width = pct + '%';
+      document.getElementById('progress-label')!.textContent = `${pct.toFixed(1)}% of $5,000`;
+      document.getElementById('rev-progress')!.textContent = `${pct.toFixed(0)}% achieved`;
+
+      // Pipeline queue
+      const queue = data.queue ?? {};
+      const queueEl = document.getElementById('pipeline-queue')!;
+      const statusColors: Record<string, string> = {
+        pending: 'text-gray-400', scripted: 'text-blue-400', produced: 'text-yellow-400',
+        scheduled: 'text-purple-400', published: 'text-green-400', failed: 'text-red-400',
+      };
+      queueEl.innerHTML = Object.entries(queue).map(([s, n]) =>
+        `<div class="flex justify-between items-center py-1 border-b border-gray-800">
+          <span class="${statusColors[s] ?? 'text-gray-300'} capitalize font-medium">${s}</span>
+          <span class="text-white font-bold">${n}</span>
+        </div>`
+      ).join('');
+
+      // Revenue breakdown
+      const breakdownEl = document.getElementById('rev-breakdown')!;
+      const actual = data.actual ?? {};
+      breakdownEl.innerHTML = `
+        <div class="flex justify-between py-1 border-b border-gray-800">
+          <span class="text-gray-400">AdSense (est.)</span>
+          <span class="text-green-400 font-bold">$${(actual.adsense_usd ?? 0).toFixed(2)}</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-gray-800">
+          <span class="text-gray-400">Affiliates</span>
+          <span class="text-yellow-400 font-bold">$${(actual.affiliate_usd ?? 0).toFixed(2)}</span>
+        </div>
+        <div class="flex justify-between py-1 mt-1">
+          <span class="text-white font-semibold">Total</span>
+          <span class="text-white font-bold">$${(actual.total_usd ?? 0).toFixed(2)}</span>
+        </div>`;
+
+      // Videos table
+      const videos = data.videos ?? [];
+      const tbody = document.getElementById('videos-table')!;
+      if (videos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="pt-4 text-gray-500">No videos yet. Generate topics to get started.</td></tr>';
+      } else {
+        const statusBadge = (s: string) => {
+          const colors: Record<string, string> = {
+            pending: 'bg-gray-700 text-gray-300', scripted: 'bg-blue-900 text-blue-300',
+            produced: 'bg-yellow-900 text-yellow-300', scheduled: 'bg-purple-900 text-purple-300',
+            published: 'bg-green-900 text-green-300', failed: 'bg-red-900 text-red-300',
+          };
+          return `<span class="px-2 py-0.5 rounded text-xs ${colors[s] ?? 'bg-gray-700 text-gray-300'}">${s}</span>`;
+        };
+        tbody.innerHTML = videos.slice(0, 10).map((v: any) => `
+          <tr class="border-b border-gray-800 hover:bg-gray-800/50">
+            <td class="py-3 pr-4 max-w-xs truncate">${(v.title || v.topic || '').substring(0, 55)}</td>
+            <td class="py-3 pr-4">${statusBadge(v.status)}</td>
+            <td class="py-3 pr-4">${(v.views ?? 0).toLocaleString()}</td>
+            <td class="py-3 pr-4 text-green-400">$${(v.revenue_usd ?? 0).toFixed(2)}</td>
+            <td class="py-3 text-gray-500">${(v.scheduled_at || '—').substring(0, 16)}</td>
+          </tr>`).join('');
+      }
+    } catch (e) {
+      console.error('Dashboard load error:', e);
+    }
+  }
+
+  async function runAction(action: string) {
+    const output = document.getElementById('action-output')!;
+    output.classList.remove('hidden');
+    output.textContent = `Running ${action}...`;
+
+    try {
+      const res = await fetch(`/api/dashboard/action`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      output.textContent = JSON.stringify(data, null, 2);
+      loadDashboard();
+    } catch (e) {
+      output.textContent = `Error: ${e}`;
+    }
+  }
+
+  (window as any).runAction = runAction;
+  loadDashboard();
+  setInterval(loadDashboard, 30000);
+</script>
